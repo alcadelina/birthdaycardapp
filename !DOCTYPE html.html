@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Festive Card Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #ff4757;
+            --gold: #ffa502;
+            --paper: #fffcf2;
+            --bg: #ffeef2;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(#ffcad4 1px, transparent 1px);
+            background-size: 20px 20px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .main-wrapper {
+            display: flex;
+            gap: 40px;
+            max-width: 1000px;
+            width: 95%;
+            padding: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* --- LEFT SIDE: THE CONTROL PANEL --- */
+        .controls {
+            flex: 1;
+            min-width: 320px;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: var(--accent);
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+        }
+
+        .input-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--gold);
+            outline: none;
+            background: #fffdf9;
+        }
+
+        button.main-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent), #ff6b81);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3);
+            transition: transform 0.2s;
+        }
+
+        button.main-btn:active { transform: scale(0.98); }
+
+        /* --- RIGHT SIDE: THE CARD --- */
+        .card-container {
+            flex: 1;
+            min-width: 350px;
+            max-width: 450px;
+            perspective: 1000px;
+        }
+
+        .card-inside {
+            background-color: var(--paper);
+            background-image: 
+                linear-gradient(90deg, transparent 79px, #abced4 79px, #abced4 81px, transparent 81px),
+                linear-gradient(#eee .1em, transparent .1em);
+            background-size: 100% 1.5em;
+            width: 100%;
+            min-height: 400px;
+            padding: 60px 40px 40px 100px; /* Leave room for the margin line */
+            border-radius: 5px;
+            box-shadow: 5px 5px 20px rgba(0,0,0,0.1);
+            position: relative;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+        }
+
+        /* The crease of the card */
+        .card-inside::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 15px;
+            background: linear-gradient(to right, rgba(0,0,0,0.1), transparent);
+        }
+
+        #message-output {
+            font-family: 'Caveat', cursive;
+            font-size: 1.8rem;
+            color: #2c3e50;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+
+        .copy-hint {
+            margin-top: 20px;
+            text-align: right;
+            font-size: 0.8rem;
+            color: #999;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Decorative elements */
+        .confetti { position: absolute; font-size: 1.5rem; opacity: 0.6; }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div class="controls">
+        <h1>🎂 Roast-a-Card</h1>
+        <p class="subtitle">The funniest way to say Happy Birthday</p>
+        
+        <div class="input-group">
+            <label>Recipient's Name</label>
+            <input type="text" id="name" placeholder="Who's the victim?">
+        </div>
+
+        <div class="input-group">
+            <label>Age</label>
+            <input type="number" id="age" placeholder="How old? (Be honest)">
+        </div>
+
+        <div class="input-group">
+            <label>Hobby</label>
+            <input type="text" id="hobby" placeholder="e.g. Fishing, TikTok, Coding">
+        </div>
+
+        <button class="main-btn" onclick="generateMessage()">Generate Message ✨</button>
+    </div>
+
+    <div class="card-container">
+        <div class="card-inside">
+            <div class="confetti" style="top:10px; right:20px;">🎉</div>
+            <div class="confetti" style="bottom:10px; left:20px;">🎁</div>
+            
+            <div id="message-output">
+                Fill out the form to write your card...
+            </div>
+
+            <div class="copy-hint" id="copy-btn" style="display:none;" onclick="copyText()">
+                Click to copy text
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function generateMessage() {
+        const name = document.getElementById('name').value || "Friend";
+        const age = document.getElementById('age').value || "ancient";
+        const hobby = document.getElementById('hobby').value.toLowerCase() || "doing nothing";
+        
+        const jokes = [
+            `Dear ${name},\n\nHappy Birthday! You're officially ${age}. That's the age where you have to start warming up for your hobby of ${hobby} with a 20-minute nap.`,
+            
+            `Hey ${name},\n\nCongrats on being ${age}! I was going to get you a gift related to ${hobby}, but I figured at your age, a voucher for a chiropractor is more useful.`,
+            
+            `Happy Birthday ${name}!\n\n${age} looks good on you! Though at this rate, your interest in ${hobby} is going to be replaced by your new interest: complaining about your knees.`,
+            
+            `To ${name},\n\nHappy ${age}th Birthday! Don't let the number get you down. You're still young enough to enjoy ${hobby}, but old enough to know you'll regret it tomorrow morning.`
+        ];
+
+        const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
+        
+        const output = document.getElementById('message-output');
+        output.style.opacity = 0;
+        
+        setTimeout(() => {
+            output.innerText = randomJoke;
+            output.style.opacity = 1;
+            document.getElementById('copy-btn').style.display = 'block';
+        }, 200);
+    }
+
+    function copyText() {
+        const text = document.getElementById('message-output').innerText;
+        navigator.clipboard.writeText(text);
+        alert("Card message copied to clipboard!");
+    }
+</script>
+
+</body>
+</html>
